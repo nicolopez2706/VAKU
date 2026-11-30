@@ -28,7 +28,7 @@ El cliente arma el carrito, elige color de hilo, aplica un código, puede pedir 
 
 1. En GitHub, entrá al repositorio > **Settings** > **Pages**.
 2. En *Build and deployment* elegí **Deploy from a branch**, rama **main**, carpeta **/ (root)** y guardá.
-3. En uno o dos minutos la página queda en `https://nicolopez2706.github.io/VAKU/`.
+3. En uno o dos minutos la página queda en `https://vaku.com.ar/` (dominio propio, archivo `CNAME`; DNS en Cloudflare, dominio registrado en NIC Argentina a nombre de Lorenzo).
 
 GitHub Pages es gratis para repositorios públicos.
 
