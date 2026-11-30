@@ -39,15 +39,15 @@
 
   /* ---------------- utilidades ---------------- */
   function load(key, fallback) {
-    try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; } catch { return fallback; }
+    try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; } catch (_) { return fallback; }
   }
   function save(key, value) {
-    try { value == null ? localStorage.removeItem(key) : localStorage.setItem(key, JSON.stringify(value)); } catch { /* sin almacenamiento */ }
+    try { value == null ? localStorage.removeItem(key) : localStorage.setItem(key, JSON.stringify(value)); } catch (_) { /* sin almacenamiento */ }
   }
   const norm = (s) => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
   const slug = (s) => norm(s).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
   const money = (n) => "$" + Math.round(n).toLocaleString("es-AR");
-  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const truthy = (v) => ["true", "si", "sí", "x", "1", "verdadero", "yes"].includes(norm(v));
   function toNumber(v) {
     if (v == null) return NaN;
@@ -119,7 +119,7 @@
     const head = rows.shift().map((h) => slug(h));
     return rows
       .filter((r) => r.some((c) => String(c).trim() !== ""))
-      .map((r) => Object.fromEntries(head.map((h, i) => [h, (r[i] ?? "").trim()])));
+      .map((r) => head.reduce((o, h, i) => { o[h] = String(r[i] == null ? "" : r[i]).trim(); return o; }, {}));
   }
 
   async function fetchTab(tab, localFile) {
@@ -144,7 +144,7 @@
     const map = {};
     rows.forEach((r) => {
       const k = norm(r.ajuste);
-      const v = r.valor ?? "";
+      const v = r.valor == null ? "" : r.valor;
       if (k.startsWith("whatsapp")) map.whatsapp = String(v).replace(/\D/g, "");
       else if (k.startsWith("instagram")) map.instagram = String(v).replace(/^@/, "").trim();
       else if (k.includes("barra") || k.includes("anuncio")) map.announce = v;
@@ -180,6 +180,7 @@
           status: estado,
           soldOut: norm(estado) === "agotado",
           featured: truthy(r.destacado),
+          stock: parseStock(r.unidades),
           images: Array.from({ length: 10 }, (_, n) => imageUrl(r["foto-" + (n + 1)])).filter(Boolean),
           order: Number.isFinite(toNumber(r.orden)) ? toNumber(r.orden) : 999 + i,
           idx: i,
@@ -187,6 +188,19 @@
       })
       .sort((a, b) => (b.featured - a.featured) || (a.order - b.order) || (a.idx - b.idx));
   }
+
+  // "Pieza única" -> 1, "3 unidades" -> 3, vacío -> sin límite (null)
+  function parseStock(v) {
+    const t = norm(v);
+    if (!t) return null;
+    if (t.includes("unica") || t.includes("unico")) return 1;
+    const n = parseInt(t.replace(/\D+/g, " ").trim(), 10);
+    return Number.isFinite(n) && n > 0 ? n : null;
+  }
+  const stockLabel = (p) => p.stock == null ? "" : p.stock === 1 ? "Pieza única" : `${p.stock} unidades`;
+  const maxQty = (p) => p.stock == null ? 20 : p.stock;
+  // cuántas de este collar ya hay en el carrito (sumando todos los hilos)
+  const inCart = (id, except) => state.cart.filter((l) => l.id === id && l !== except).reduce((s, l) => s + l.qty, 0);
 
   function buildCodes(rows) {
     return rows
@@ -241,6 +255,7 @@
       else if (pr.pct) badges.push(`<span class="badge badge--sale">-${pr.pct}%</span>`);
       if (!p.soldOut && norm(p.status) !== "disponible") badges.push(`<span class="badge">${esc(p.status)}</span>`);
       if (p.element) badges.push(`<span class="badge badge--el">${esc(p.element)}</span>`);
+      if (!p.soldOut && p.stock != null) badges.push(`<span class="badge badge--stock">${esc(stockLabel(p))}</span>`);
       const img1 = p.images[0] || "img/piezas-crudas.webp";
       const img2 = p.images[1];
       const action = p.soldOut ? "Ver detalle" : p.price == null ? "Consultar" : "Ver y agregar";
@@ -329,6 +344,9 @@
     const pr = pricing(p);
     $("#modalPrice").innerHTML = priceHTML(p) + (pr.reason === "semana" ? ` <span class="badge badge--sale">Elemento de la semana</span>` : "");
     $("#modalDesc").textContent = p.desc;
+    const st = $("#modalStock");
+    st.hidden = p.soldOut || p.stock == null;
+    st.textContent = p.stock === 1 ? "Pieza única · hay una sola" : `${p.stock} unidades disponibles`;
     $("#modalThreadWrap").hidden = !threads.length || p.soldOut;
     $("#modalThreads").innerHTML = swatchesHTML(threads, threadsOut);
     pick("#modalThreads", thread);
@@ -336,7 +354,7 @@
     const add = $("#modalAdd");
     add.disabled = p.soldOut;
     add.textContent = p.soldOut ? "Agotado" : p.price == null ? "Consultar por WhatsApp" : "Agregar al carrito";
-    $(".modal__actions .qty").hidden = p.soldOut || p.price == null;
+    $(".modal__actions .qty").hidden = p.soldOut || p.price == null || p.stock === 1;
     $("#modalStatus").textContent = norm(p.status) === "a pedido" ? "Se hace a pedido: lo modelamos para vos y coordinamos los tiempos por WhatsApp." : "";
     if (typeof modal.showModal === "function") modal.showModal(); else modal.setAttribute("open", "");
   }
@@ -376,7 +394,11 @@
     pick("#modalThreads", thread);
   });
   $("#qtyMinus").addEventListener("click", () => { qty = Math.max(1, qty - 1); $("#qtyVal").textContent = qty; });
-  $("#qtyPlus").addEventListener("click", () => { qty = Math.min(20, qty + 1); $("#qtyVal").textContent = qty; });
+  $("#qtyPlus").addEventListener("click", () => {
+    if (!current) return;
+    if (qty >= Math.max(1, maxQty(current) - inCart(current.id))) return toast(current.stock === 1 ? "Es una pieza única" : `Hay ${current.stock} unidades de ${current.name}`);
+    qty += 1; $("#qtyVal").textContent = qty;
+  });
   $("#modalClose").addEventListener("click", closeModal);
   modal.addEventListener("click", (e) => { if (e.target === modal) closeModal(); });
   $("#modalAdd").addEventListener("click", (e) => {
@@ -391,6 +413,12 @@
 
   /* ---------------- carrito ---------------- */
   function cartLines() {
+    state.products.forEach((p) => {
+      if (p.stock == null) return;
+      let left = p.stock;
+      state.cart.forEach((l) => { if (l.id === p.id) { l.qty = Math.min(l.qty, left); left -= l.qty; } });
+    });
+    state.cart = state.cart.filter((l) => l.qty > 0);
     return state.cart
       .map((l) => {
         const p = state.products.find((x) => x.id === l.id);
@@ -403,8 +431,14 @@
 
   function addToCart(p, n, t, c, fromEl) {
     const key = p.id + "|" + (c || "") + "|" + (t || "");
+    const free = maxQty(p) - inCart(p.id);
+    if (free <= 0) {
+      toast(p.stock === 1 ? `${p.name} es pieza única y ya está en tu carrito` : `Ya tenés en el carrito todas las unidades de ${p.name}`);
+      return openCart();
+    }
+    n = Math.min(n, free);
     const found = state.cart.find((l) => l.key === key);
-    if (found) found.qty = Math.min(20, found.qty + n);
+    if (found) found.qty += n;
     else state.cart.push({ key, id: p.id, qty: n, thread: t || "", color: c || "" });
     save(CART_KEY, state.cart);
     flyToCart(fromEl);
@@ -415,7 +449,7 @@
   function flyToCart(fromEl) {
     const btn = $("#cartBtn");
     const bump = () => { btn.classList.remove("bump"); void btn.offsetWidth; btn.classList.add("bump"); };
-    if (reduceMotion || !fromEl || !fromEl.getBoundingClientRect) return bump();
+    if (reduceMotion || !fromEl || !fromEl.getBoundingClientRect || !Element.prototype.animate) return bump();
     const a = fromEl.getBoundingClientRect(), b = btn.getBoundingClientRect();
     const dot = document.createElement("div");
     dot.className = "fly-dot";
@@ -493,7 +527,12 @@
     const b = e.target.closest("button[data-act]"); if (!b) return;
     const key = b.closest(".line-item").dataset.key;
     const l = state.cart.find((x) => x.key === key); if (!l) return;
-    if (b.dataset.act === "plus") l.qty = Math.min(20, l.qty + 1);
+    if (b.dataset.act === "plus") {
+      const p = state.products.find((x) => x.id === l.id);
+      const max = p ? maxQty(p) - inCart(l.id, l) : 20;
+      if (l.qty < max) l.qty += 1;
+      else toast(p && p.stock === 1 ? "Es una pieza única" : "No hay más unidades de este collar");
+    }
     if (b.dataset.act === "minus") l.qty -= 1;
     if (b.dataset.act === "remove" || l.qty < 1) state.cart = state.cart.filter((x) => x !== l);
     save(CART_KEY, state.cart);

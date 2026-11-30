@@ -11,7 +11,7 @@ Todo se hace en la planilla **“VAKU – Catálogo de la tienda”** de Google 
 | Pestaña | Para qué sirve |
 |---|---|
 | **Instrucciones** | Guía paso a paso. |
-| **Productos** | Un collar por fila: nombre, descripción, precio, precio oferta, elemento, estado y hasta 10 fotos. Cada pieza se vende tal cual se ve: el cliente solo elige el color de hilo. |
+| **Productos** | Un collar por fila: nombre, descripción, precio, precio oferta, elemento, estado, unidades (pieza única o cuántas hay) y hasta 10 fotos. Cada pieza se vende tal cual se ve: el cliente solo elige el color de hilo. |
 | **Codigos** | Códigos de descuento: porcentaje o monto fijo, compra mínima y vencimiento. |
 | **Galeria** | Fotos de la sección "Mirá cómo queda VAKU": link de la foto (carpeta de Drive "VAKU – Galería"), descripción y orden. |
 | **Ajustes** | WhatsApp que recibe pedidos, Instagram, texto de la barra de arriba, elemento de la semana y su descuento, colores de hilo e hilos agotados, texto de envíos. |

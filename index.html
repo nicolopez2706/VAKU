@@ -212,20 +212,27 @@
       <p class="grid__empty" id="gridEmpty" hidden>Por ahora no hay collares de este elemento. ¡Escribinos y lo hacemos a pedido!</p>
     </section>
 
-    <!-- A PEDIDO -->
+    <!-- A PEDIDO / VAKU PERSONALIZADO -->
     <section class="custom" id="a-pedido">
-      <figure class="custom__img reveal-clip">
-        <img src="img/pedido.webp" alt="Dijes de cerámica cruda con formas de estrella, gota y espiral" loading="lazy" />
-      </figure>
-      <div class="custom__copy">
-        <p class="eyebrow reveal">Collares a pedido</p>
-        <h2 class="reveal">Me mandás la idea, <em>lo hacemos</em>.</h2>
-        <ol class="steps">
-          <li class="reveal" style="--d:.05s"><span>01</span><div><h3>Contanos tu idea</h3><p>Una forma, un símbolo, un recuerdo. Mandanos una foto o un dibujo.</p></div></li>
-          <li class="reveal" style="--d:.15s"><span>02</span><div><h3>Elegí colores</h3><p>Esmalte, textura y color de hilo. Lo definimos juntos.</p></div></li>
-          <li class="reveal" style="--d:.25s"><span>03</span><div><h3>Modelado y horno</h3><p>Lo hacemos a mano, pieza por pieza, y te lo enviamos.</p></div></li>
+      <div class="custom__card reveal">
+        <p class="eyebrow">VAKU personalizado</p>
+        <h2>Tu esencia, <em>hecha pieza</em>.</h2>
+        <p class="custom__lead">Una idea, un símbolo, un recuerdo o algo que te represente. Transformamos eso que llevás dentro en una pieza única de cerámica.</p>
+        <ol class="custom__steps">
+          <li class="reveal" style="--d:.05s">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L18.5 9.5a2.8 2.8 0 0 0-4-4L4 16v4Z"/><path d="m13.5 6.5 4 4"/></svg>
+            <h3>Imaginá</h3><p>Compartinos tu idea.</p>
+          </li>
+          <li class="reveal" style="--d:.15s">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.8-.8 1.8-1.7 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-1 .8-1.7 1.7-1.7H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3Z"/><circle cx="7.5" cy="11.5" r="1.2"/><circle cx="10" cy="7.5" r="1.2"/><circle cx="14.5" cy="7.5" r="1.2"/><circle cx="17" cy="11" r="1.2"/></svg>
+            <h3>Personalizá</h3><p>Elegí formas, colores y texturas.</p>
+          </li>
+          <li class="reveal" style="--d:.25s">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20Z"/></svg>
+            <h3>Hacelo tuyo</h3><p>Creamos tu pieza a mano.</p>
+          </li>
         </ol>
-        <a href="#" class="btn btn--dark magnetic reveal" id="customBtn" target="_blank" rel="noopener">Pedir el mío por WhatsApp</a>
+        <a href="#" class="btn btn--dark btn--full magnetic" id="customBtn" target="_blank" rel="noopener">Creá tu propio VAKU</a>
       </div>
     </section>
 
@@ -317,6 +324,7 @@
         <h2 id="modalTitle"></h2>
         <p class="modal__price" id="modalPrice"></p>
         <p class="modal__desc" id="modalDesc"></p>
+        <p class="modal__stock" id="modalStock" hidden></p>
         <div class="modal__opt" id="modalThreadWrap">
           <span>Color de hilo</span>
           <div class="swatches" id="modalThreads"></div>
