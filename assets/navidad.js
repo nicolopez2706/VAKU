@@ -42,7 +42,9 @@
   // existe cuando app.js activa animaciones y botones.
   (() => {
     document.querySelector('meta[name="theme-color"]')?.setAttribute("content", "#8e1d24");
+    document.head.insertAdjacentHTML("beforeend", '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&display=swap" />');
     decorateHero();
+    decorateCollection();
     addGarland();
     addGiftSection();
     addFooterGreeting();
@@ -61,6 +63,15 @@
     if (tp) tp.textContent = "FELICES FIESTAS · REGALÁ DISEÑO · VAKU ·";
     const star = $(".hero__badge-star");
     if (star) star.textContent = "❄";
+  }
+
+  /* ---------------- colección y elementos ---------------- */
+  function decorateCollection() {
+    const h = $("#coleccion h2");
+    if (h) h.insertAdjacentHTML("beforeend", ` <span class="xmas-holly" aria-hidden="true"></span>`);
+    const sub = $("#coleccion .eyebrow");
+    if (sub) sub.textContent = "Ideas para regalar";
+    document.querySelectorAll(".element").forEach((el) => el.insertAdjacentHTML("beforeend", `<span class="xmas-element-orn" aria-hidden="true"></span>`));
   }
 
   /* ---------------- guirnalda de luces ---------------- */
@@ -118,10 +129,20 @@
               </div>
             </div>
           </div>
-          <figure class="xmas-gift__photo">
-            <img src="img/regalo-caja.webp" alt="Cajita de regalo VAKU de cartón kraft con moño rojo" loading="lazy" width="900" height="900" />
-            <figcaption>Listo para regalar ✦</figcaption>
-          </figure>
+          <div class="xmas-gift__media">
+            <figure class="xmas-gift__photo xmas-gift__photo--back" aria-hidden="true">
+              <img src="img/regalo-caja.webp" alt="" loading="lazy" width="900" height="900" />
+            </figure>
+            <figure class="xmas-gift__photo">
+              <img src="img/regalo-para.webp" alt="Cajita de regalo VAKU con moño rojo y etiqueta PARA para escribir el nombre" loading="lazy" width="900" height="900" />
+              <figcaption>Listo para regalar ✦</figcaption>
+              <label class="xmas-tag">
+                <span class="xmas-tag__para">Para</span>
+                <input type="text" id="giftName" maxlength="18" autocomplete="off" spellcheck="false" placeholder="su nombre" aria-label="Probá escribir el nombre de quien recibe el regalo" />
+              </label>
+            </figure>
+            <p class="xmas-gift__tagnote">Cada cajita trae su etiqueta <strong>PARA</strong>, para que escribas el nombre de esa persona ❤️</p>
+          </div>
         </div>
       </section>`);
 
@@ -133,6 +154,12 @@
       }, { threshold: 0.2 });
       io.observe(sec);
     }
+
+    const name = $("#giftName");
+    try { name.value = localStorage.getItem("vaku-para") || ""; } catch (_) { /* nada */ }
+    name.addEventListener("input", () => {
+      try { localStorage.setItem("vaku-para", name.value); } catch (_) { /* nada */ }
+    });
 
     $("#giftCopy").addEventListener("click", useCode);
     $("#giftUse").addEventListener("click", useCode);
