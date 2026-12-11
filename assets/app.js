@@ -521,6 +521,32 @@
       msg.textContent = `Código ${d.code.code} aplicado: ${d.code.type === "amount" ? money(d.code.value) : d.code.value + "%"} de descuento.`;
       msg.className = "code__msg ok";
     }
+    renderPromoHint(subtotal);
+  }
+
+  /* Aviso de promo (edición Navidad): "Sumá $X más y usá el código" */
+  const PROMO = document.documentElement.classList.contains("xmas") && CFG.navidad && String(CFG.navidad.codigo || "").trim().toUpperCase();
+  function renderPromoHint(subtotal) {
+    const el = $("#promoHint");
+    const c = PROMO && state.codes.find((x) => x.code === PROMO);
+    if (!c || !c.active || (c.until && c.until < new Date())) { el.hidden = true; return; }
+    const off = c.type === "amount" ? money(c.value) : c.value + "%";
+    const applied = state.code === c.code;
+    if (c.min && subtotal < c.min) {
+      el.innerHTML = `🎁 Sumá <strong>${money(c.min - subtotal)}</strong> más y ${applied ? "se activa" : "usá"} el código <strong>${esc(c.code)}</strong>: ${off} OFF.`;
+    } else if (!applied) {
+      el.innerHTML = `🎁 Tu compra ya suma para <strong>${esc(c.code)}</strong> (${off} OFF). <button type="button" data-promo="${esc(c.code)}">Aplicar</button>`;
+    } else { el.hidden = true; return; }
+    el.hidden = false;
+  }
+  $("#promoHint").addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-promo]");
+    if (b) applyCode(b.dataset.promo);
+  });
+  function applyCode(code) {
+    state.code = code;
+    save(CODE_KEY, code);
+    renderCart();
   }
 
   $("#cartItems").addEventListener("click", (e) => {
@@ -923,7 +949,12 @@
     renderGrid();
     renderLookbook();
     renderCart();
+    window.VAKU.ready = true;
+    window.dispatchEvent(new CustomEvent("vaku:data"));
   }
+
+  // Para otros scripts de la página (por ej. la edición Navidad)
+  window.VAKU = { codes: () => state.codes, applyCode, money, toast, ready: false };
 
   init();
 })();
