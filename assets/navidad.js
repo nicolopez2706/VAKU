@@ -141,7 +141,6 @@
                 <input type="text" id="giftName" maxlength="18" autocomplete="off" spellcheck="false" placeholder="su nombre" aria-label="Probá escribir el nombre de quien recibe el regalo" />
               </label>
             </figure>
-            <p class="xmas-gift__tagnote">Cada cajita trae su etiqueta <strong>PARA</strong>, para que escribas el nombre de esa persona ❤️</p>
           </div>
         </div>
       </section>`);
