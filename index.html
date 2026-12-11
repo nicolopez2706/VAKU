@@ -18,6 +18,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Manrope:wght@300;400;500;600&display=swap" rel="stylesheet" />
   <link rel="preload" as="image" href="img/sun-puesto.webp" />
   <link rel="stylesheet" href="assets/styles.css" />
+  <link rel="stylesheet" href="assets/navidad.css" />
 </head>
 <body>
   <!-- Pantalla de carga -->
@@ -282,6 +283,7 @@
         <button type="submit">Aplicar</button>
       </form>
       <p class="code__msg" id="codeMsg" role="status"></p>
+      <p class="promo-hint" id="promoHint" hidden></p>
       <dl class="totals">
         <div><dt>Subtotal</dt><dd id="subtotal">$0</dd></div>
         <div class="totals__discount" id="discountRow" hidden><dt id="discountLabel">Descuento</dt><dd id="discount">-$0</dd></div>
@@ -352,6 +354,7 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="config.js"></script>
+  <script src="assets/navidad.js"></script>
   <script src="assets/app.js"></script>
 </body>
 </html>

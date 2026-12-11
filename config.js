@@ -17,4 +17,14 @@ window.VAKU_CONFIG = {
     ajustes: "Ajustes",
     galeria: "Galeria",
   },
+
+  // EDICIÓN NAVIDAD 🎄
+  // Decoración navideña (nieve, moño, sección de regalo). Se apaga sola
+  // después de la fecha "hasta". Para apagarla antes, poné activa: false.
+  // "codigo" es el código de la planilla que se promociona en la página.
+  navidad: {
+    activa: true,
+    hasta: "2027-01-06",
+    codigo: "NAVIVAKU",
+  },
 };
