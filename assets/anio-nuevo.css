@@ -1,0 +1,229 @@
+/* =========================================================
+   VAKU Estudio · Edición Año Nuevo
+   Todo depende de .ny: si la edición está apagada no cambia nada.
+   Colores de las historias de VAKU: blanco, marrón arcilla, rojo y dorado.
+   ========================================================= */
+.ny {
+  --ny-brown: #6b2a12;
+  --ny-brown-dark: #4d1c0b;
+  --ny-white: #fdfbfb;
+  --ny-gold: #e3bd66;
+}
+
+/* ---------- Fuegos artificiales ---------- */
+.ny-burst { position: absolute; overflow: visible; pointer-events: none; }
+.ny-burst g { transform-box: view-box; transform-origin: 0 0; animation: nyBurst 7s var(--ease) var(--bd, 0s) infinite both; }
+@keyframes nyBurst {
+  0% { transform: scale(0.08); opacity: 0; }
+  5% { opacity: 1; }
+  22% { transform: scale(1); }
+  84% { transform: scale(1.03); opacity: 1; }
+  96%, 100% { transform: scale(1.1); opacity: 0; }
+}
+.ny-sky { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 140; pointer-events: none; }
+.ny-launch {
+  position: fixed;
+  left: max(14px, env(safe-area-inset-left));
+  bottom: max(14px, env(safe-area-inset-bottom));
+  z-index: 141;
+  width: 50px; height: 50px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  background: var(--ny-brown);
+  box-shadow: 0 10px 24px -12px rgba(77, 28, 11, 0.8);
+  display: grid;
+  place-items: center;
+  transition: transform 0.4s var(--ease);
+}
+.ny-launch svg { width: 30px; height: 30px; fill: none; stroke: var(--ny-gold); stroke-width: 1.3; stroke-linecap: round; }
+.ny-launch path:nth-child(even) { stroke: #fff; }
+.ny-launch:hover { transform: rotate(30deg) scale(1.06); }
+.ny-launch:active { transform: scale(0.92); }
+
+/* ---------- Barra, portada y cinta ---------- */
+.ny .announce, .ny .ticker { background: var(--ny-brown); }
+.ny .ticker { position: relative; z-index: 3; }
+.ny .announce__track span::after, .ny .ticker i { color: var(--ny-gold); }
+.ny .hero .eyebrow, .ny .hero__title em { color: var(--ny-brown); }
+.ny .blob { fill: #f3e4d6; }
+.ny .hero__badge-star { color: #c9202b; }
+.ny-burst--h1 { width: 62%; left: 58%; top: -20%; --bd: 1.6s; }
+.ny-burst--h2 { width: 40%; left: -20%; top: 22%; --bd: 3.1s; }
+
+/* ---------- 2027 ---------- */
+.ny-year {
+  background: var(--ny-white);
+  color: var(--ny-brown);
+  text-align: center;
+  padding: clamp(7rem, 15vw, 13rem) var(--gutter) clamp(2.5rem, 5vw, 4rem);
+  margin-top: -1.4rem;
+  overflow: hidden;
+  isolation: isolate;
+}
+.ny-year > .ny-burst { z-index: -1; }
+.ny-burst--y1 { width: clamp(220px, 34vw, 520px); left: -4%; top: 4%; --bd: 0.4s; }
+.ny-burst--y2 { width: clamp(130px, 18vw, 280px); right: 17%; top: 5%; --bd: 2.2s; }
+.ny-burst--y3 { width: clamp(180px, 28vw, 430px); right: -6%; top: 24%; --bd: 3.8s; }
+
+.ny-digits {
+  display: flex;
+  justify-content: center;
+  align-items: baseline;
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: clamp(9.4rem, 31vw, 27rem);
+  line-height: 0.8;
+  font-variant-numeric: lining-nums;
+  user-select: none;
+}
+.ny-zero { position: relative; width: 0.62em; height: 0.64em; margin: 0 0.02em; }
+.ny-zero img {
+  /* el aro mide lo mismo que un número; el cordón sube y se pierde detrás de la cinta */
+  position: absolute;
+  bottom: -0.02em; left: 50%;
+  width: 0.62em; height: auto; max-width: none;
+  margin-left: -0.31em;
+  transform-origin: 69% 0;
+  animation: nySway 6s ease-in-out infinite;
+  filter: drop-shadow(0 0.03em 0.03em rgba(77, 28, 11, 0.25));
+}
+@keyframes nySway { 0%, 100% { transform: rotate(-1.6deg); } 50% { transform: rotate(1.6deg); } }
+.ny-year h2 { margin-top: clamp(2.2rem, 5vw, 4rem); text-wrap: balance; }
+.ny-year h2 em { color: inherit; }
+
+.ny-count { display: flex; justify-content: center; gap: clamp(1.2rem, 4vw, 3.2rem); margin-top: clamp(1.6rem, 3vw, 2.4rem); }
+.ny-count div { min-width: 3.4rem; }
+.ny-count b { display: block; font-family: var(--serif); font-weight: 400; font-size: clamp(2.4rem, 5vw, 3.8rem); line-height: 1; font-variant-numeric: lining-nums tabular-nums; }
+.ny-count span { font-size: 0.86rem; opacity: 0.8; }
+.ny-count p { font-family: var(--serif); font-style: italic; font-size: clamp(2.4rem, 6vw, 4.4rem); line-height: 1; margin: 0; }
+
+/* ---------- New Year Sale ---------- */
+.ny-sale {
+  max-width: 880px;
+  margin: clamp(3rem, 6vw, 5rem) auto 0;
+  padding: clamp(2.6rem, 6vw, 4.6rem) clamp(1.2rem, 5vw, 4rem);
+  background: var(--ny-brown);
+  color: #fff;
+  border-radius: calc(var(--radius) * 1.5);
+}
+.ny-sale p { margin: 0; font-family: var(--serif); line-height: 1; }
+.ny-sale__name { font-size: clamp(1.5rem, 3.4vw, 2.3rem); text-transform: uppercase; }
+.ny-sale .ny-sale__off { font-size: clamp(4.4rem, 15vw, 9.6rem); line-height: 0.95; margin-top: 1rem; font-variant-numeric: lining-nums; }
+.ny-sale__where { font-size: clamp(1.9rem, 5vw, 3.2rem); }
+.ny-sale__code { display: inline-flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0.3rem 1rem; margin: 2.2rem 0 1.8rem; }
+.ny-sale__code span { font-size: 1rem; }
+.ny-sale__code button {
+  border: 1px dashed rgba(255, 255, 255, 0.65);
+  border-radius: 10px;
+  background: transparent;
+  color: #fff;
+  padding: 0.45rem 1rem;
+  font-family: var(--serif);
+  font-size: clamp(1.7rem, 5vw, 2.3rem);
+  line-height: 1.1;
+  font-variant-numeric: lining-nums;
+  transition: background 0.3s;
+}
+.ny-sale__code button:hover { background: rgba(255, 255, 255, 0.12); }
+.ny-sale__ctas { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.7rem; }
+.ny-btn-line { border-color: rgba(255, 255, 255, 0.6); color: #fff; }
+.ny-btn-line::before { background: var(--ny-brown-dark); }
+.ny-sale .ny-sale__until { font-size: 1.25rem; margin-top: 1.6rem; font-variant-numeric: lining-nums; }
+.ny-btn { background: var(--ny-brown); color: #fff; }
+.ny-btn::before { background: var(--ny-brown-dark); }
+
+/* ---------- Energía para el año ---------- */
+.ny-energy { background: var(--ny-white); color: var(--ny-brown); padding: clamp(2rem, 5vw, 4rem) 0 clamp(4rem, 8vw, 7rem); overflow: hidden; }
+.ny-energy .section-head { margin-bottom: clamp(2rem, 4vw, 3rem); }
+.ny-energy h2 { font-variant-numeric: lining-nums; }
+.ny-energy h2 em { color: inherit; }
+.ny-energy__lead { margin: 1rem 0 0; font-size: 1.05rem; }
+.ny-hang {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+  position: relative;
+}
+.ny-hang::before { /* varilla de donde cuelgan los collares */
+  content: "";
+  position: absolute;
+  left: 50%; top: 0;
+  width: 100vw; height: 3px;
+  margin-left: -50vw;
+  background: var(--ny-brown);
+  z-index: 1;
+}
+.ny-piece {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.6rem;
+  border: 0;
+  padding: 0;
+  background: none;
+  color: inherit;
+}
+.ny-piece img {
+  height: clamp(250px, 36vw, 430px);
+  width: auto;
+  max-width: none;
+  transform-origin: 50% 0;
+  animation: nySway 5.4s ease-in-out calc(var(--i) * -1.3s) infinite;
+  filter: drop-shadow(0 12px 10px rgba(77, 28, 11, 0.18));
+}
+.ny-piece span { font-family: var(--serif); font-size: clamp(1.25rem, 2.8vw, 2rem); line-height: 1.05; border-bottom: 1px solid transparent; transition: border-color 0.3s; }
+.ny-piece.is-on span { border-color: currentColor; }
+.ny-burst--piece { width: clamp(170px, 26vw, 330px); left: 50%; top: clamp(187px, 27vw, 322px); translate: -50% -50%; }
+.ny-burst--piece g { animation: none; transform: scale(0.08); opacity: 0; transition: transform 0.9s var(--ease), opacity 0.3s; }
+@media (hover: hover) {
+  .ny-piece:hover span { border-color: currentColor; }
+  .ny-piece:hover .ny-burst--piece g { transform: scale(0.8); opacity: 0.55; }
+}
+.ny-piece.is-on .ny-burst--piece g { transform: scale(1); opacity: 1; }
+.ny-hang img, .ny-hang span { transition: opacity 0.4s; }
+.ny-hang.has-pick .ny-piece:not(.is-on) img { opacity: 0.55; }
+.ny-answer { min-height: 13.5rem; padding: 2rem var(--gutter) 0; text-align: center; }
+.ny-answer div { animation: slideIn 0.6s var(--ease); }
+.ny-answer h3 { font-size: clamp(2rem, 4.6vw, 3rem); }
+.ny-answer p { max-width: 30rem; margin: 0.7rem auto 1.4rem; }
+
+/* ---------- Colección ---------- */
+.ny-burst--card { width: 62%; right: -20%; top: -17%; }
+.ny-burst--card.is-left { right: auto; left: -20%; }
+.ny-burst--card g { animation: none; transform: scale(0.08); opacity: 0; transition: transform 1.4s var(--ease) 0.5s, opacity 0.4s 0.5s; }
+.card.is-in .ny-burst--card g { transform: scale(1); opacity: 1; }
+.card.is-soldout .ny-burst--card { display: none; }
+
+/* ---------- Pie ---------- */
+.ny .footer { background: var(--ny-brown-dark); }
+.ny-footer { text-align: center; font-family: var(--serif); font-style: italic; font-size: clamp(1.4rem, 2.8vw, 2rem); margin: 2rem 0 0; font-variant-numeric: lining-nums; }
+
+@media (max-width: 700px) {
+  .ny-hang { grid-template-columns: repeat(2, 1fr); padding: 0; }
+  .ny-hang::after { /* segunda varilla */
+    content: "";
+    position: absolute;
+    left: 0; right: 0; top: calc(50% + 1.25rem);
+    height: 3px;
+    background: var(--ny-brown);
+  }
+  .ny-hang { row-gap: 2.5rem; }
+  .ny-piece img { height: 260px; }
+  .ny-burst--piece { width: 190px; top: 195px; }
+  .ny-burst--y2 { right: 4%; top: 3%; }
+  .ny-burst--y3 { right: auto; left: 2%; top: 5%; width: 110px; }
+  .ny-burst--y1 { left: -24%; top: 27%; }
+  .ny-burst--h1 { left: 46%; }
+  .ny-burst--h2 { left: -14%; }
+  .ny-burst--card { right: -8%; }
+  .ny-burst--card.is-left { left: -8%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ny-burst g { animation: none; }
+  .ny-zero img, .ny-piece img, .ny-answer div { animation: none; }
+}

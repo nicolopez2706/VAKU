@@ -16,15 +16,17 @@ window.VAKU_CONFIG = {
     codigos: "Codigos",
     ajustes: "Ajustes",
     galeria: "Galeria",
+    pausa: "Pausar web",
   },
 
-  // EDICIÓN NAVIDAD 🎄
-  // Decoración navideña (nieve, moño, sección de regalo). Se apaga sola
-  // después de la fecha "hasta". Para apagarla antes, poné activa: false.
-  // "codigo" es el código de la planilla que se promociona en la página.
-  navidad: {
+  // EDICIÓN AÑO NUEVO
+  // Fuegos artificiales, cuenta regresiva, cupón y "energía para el 2027".
+  // Se apaga sola después de la fecha "hasta". Para apagarla antes, poné
+  // activa: false. "codigo" es el código de la planilla que se promociona:
+  // si en la planilla está inactivo o vencido, la página deja de mostrarlo.
+  anioNuevo: {
     activa: true,
-    hasta: "2027-01-06",
-    codigo: "NAVIVAKU",
+    hasta: "2027-01-10",
+    codigo: "VAKU2027",
   },
 };
