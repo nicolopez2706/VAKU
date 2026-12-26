@@ -176,10 +176,13 @@
   filter: drop-shadow(0 12px 10px rgba(77, 28, 11, 0.18));
 }
 .ny-piece span { font-family: var(--serif); font-size: clamp(1.25rem, 2.8vw, 2rem); line-height: 1.05; border-bottom: 1px solid transparent; transition: border-color 0.3s; }
-.ny-piece:hover span, .ny-piece.is-on span { border-color: currentColor; }
+.ny-piece.is-on span { border-color: currentColor; }
 .ny-burst--piece { width: clamp(170px, 26vw, 330px); left: 50%; top: clamp(187px, 27vw, 322px); translate: -50% -50%; }
 .ny-burst--piece g { animation: none; transform: scale(0.08); opacity: 0; transition: transform 0.9s var(--ease), opacity 0.3s; }
-.ny-piece:hover .ny-burst--piece g { transform: scale(0.8); opacity: 0.55; }
+@media (hover: hover) {
+  .ny-piece:hover span { border-color: currentColor; }
+  .ny-piece:hover .ny-burst--piece g { transform: scale(0.8); opacity: 0.55; }
+}
 .ny-piece.is-on .ny-burst--piece g { transform: scale(1); opacity: 1; }
 .ny-hang img, .ny-hang span { transition: opacity 0.4s; }
 .ny-hang.has-pick .ny-piece:not(.is-on) img { opacity: 0.55; }
