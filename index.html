@@ -18,7 +18,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Manrope:wght@300;400;500;600&display=swap" rel="stylesheet" />
   <link rel="preload" as="image" href="img/sun-puesto.webp" />
   <link rel="stylesheet" href="assets/styles.css" />
-  <link rel="stylesheet" href="assets/navidad.css" />
+  <link rel="stylesheet" href="assets/anio-nuevo.css" />
 </head>
 <body>
   <!-- Pantalla de carga -->
@@ -34,6 +34,9 @@
       <span>Hecho a mano en Córdoba</span><span>Envíos en Córdoba Capital</span><span>Cada pieza es única</span>
     </div>
   </div>
+
+  <!-- Aviso de pausa (se muestra si está tildada la pestaña "Pausar web" de la planilla) -->
+  <div class="pause-bar" id="pauseBar" role="status" hidden></div>
 
   <header class="nav" id="nav">
     <a href="#inicio" class="nav__logo" aria-label="VAKU, inicio">
@@ -206,6 +209,7 @@
           <button class="chip" data-filter="Tierra">Tierra</button>
         </div>
       </div>
+      <div class="pause-note" id="pauseNote" hidden></div>
       <div class="grid" id="grid" aria-live="polite">
         <div class="card card--skeleton"></div><div class="card card--skeleton"></div><div class="card card--skeleton"></div>
       </div>
@@ -289,6 +293,7 @@
         <div class="totals__discount" id="discountRow" hidden><dt id="discountLabel">Descuento</dt><dd id="discount">-$0</dd></div>
         <div class="totals__total"><dt>Total</dt><dd id="total">$0</dd></div>
       </dl>
+      <div class="pause-note pause-note--cart" id="pauseCart" hidden></div>
       <form class="checkout" id="checkoutForm">
         <input type="text" name="nombre" placeholder="Tu nombre" required aria-label="Tu nombre" />
         <input type="text" name="barrio" placeholder="Barrio (Córdoba Capital)" aria-label="Barrio" required />
@@ -354,7 +359,7 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="config.js"></script>
-  <script src="assets/navidad.js"></script>
+  <script src="assets/anio-nuevo.js"></script>
   <script src="assets/app.js"></script>
 </body>
 </html>

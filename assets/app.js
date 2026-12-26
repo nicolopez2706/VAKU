@@ -7,7 +7,7 @@
   "use strict";
 
   const CFG = window.VAKU_CONFIG || {};
-  const TABS = Object.assign({ productos: "Productos", codigos: "Codigos", ajustes: "Ajustes", galeria: "Galeria" }, CFG.tabs || {});
+  const TABS = Object.assign({ productos: "Productos", codigos: "Codigos", ajustes: "Ajustes", galeria: "Galeria", pausa: "Pausar web" }, CFG.tabs || {});
   const PAGE = 12; // collares que se muestran antes de "Ver más"
   const ELEMENTS = ["Fuego", "Agua", "Aire", "Tierra"];
   const THREAD_COLORS = {
@@ -23,6 +23,7 @@
   const PLACEHOLDER = "img/piezas-crudas.webp";
   const CART_KEY = "vaku-cart-v1";
   const CODE_KEY = "vaku-code-v1";
+  const PAUSE_KEY = "vaku-pausa-v1";
 
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -32,6 +33,7 @@
     products: [],
     codes: [],
     settings: {},
+    pause: null, // { until, message } mientras las compras están en pausa
     filter: "all",
     cart: load(CART_KEY, []),
     code: load(CODE_KEY, null),
@@ -215,6 +217,62 @@
       .filter((c) => c.code && c.value > 0);
   }
 
+  /* Pausa de compras: pestaña "Pausar web" de la planilla.
+     Con la casilla tildada no se puede comprar. Si hay fecha en "Volvemos el",
+     la tienda reabre sola cuando empieza ese día. */
+  function buildPause(rows) {
+    const r = rows[0] || {};
+    const val = (start) => r[Object.keys(r).find((k) => k.startsWith(start))] || "";
+    if (!truthy(val("pausar"))) return null;
+    const until = parseDate(val("volvemos"));
+    if (until) {
+      until.setHours(0, 0, 0, 0);
+      if (until <= new Date()) return null;
+    }
+    return { until, message: val("mensaje") };
+  }
+  async function loadPause() {
+    const res = await fetchTab(TABS.pausa, "data/pausa.csv").catch(() => ({ rows: [], source: "none" }));
+    // si la planilla no responde, vale lo último que supimos y no el respaldo
+    if (res.source === "sheet") save(PAUSE_KEY, res.rows.slice(0, 1));
+    return buildPause(res.source === "sheet" ? res.rows : load(PAUSE_KEY, res.rows));
+  }
+  function pauseBack() {
+    const u = state.pause && state.pause.until;
+    return u ? `Volvemos el ${u.toLocaleDateString("es-AR", { weekday: "long", day: "numeric", month: "long" })}.` : "Volvemos pronto.";
+  }
+  function applyPause() {
+    const p = state.pause;
+    document.documentElement.classList.toggle("is-paused", !!p);
+    const reason = p ? p.message || "Nos tomamos unos días de descanso." : "";
+    const ig = `<a href="https://www.instagram.com/${esc(state.settings.instagram || "vaku.estudio")}/" target="_blank" rel="noopener">Instagram</a>`;
+    $("#pauseBar").hidden = $("#pauseNote").hidden = $("#pauseCart").hidden = !p;
+    $("#pauseBar").innerHTML = p ? `<strong>Compras en pausa</strong> <span>${esc(pauseBack())}</span>` : "";
+    $("#pauseNote").innerHTML = p ? `<h3>Estamos en pausa</h3><p>${esc(reason)} ${esc(pauseBack())}</p><p>Mientras tanto podés mirar toda la colección y seguirnos en ${ig}.</p>` : "";
+    $("#pauseCart").innerHTML = p ? `<h3>Compras en pausa</h3><p>${esc(reason)} ${esc(pauseBack())} Tu carrito queda guardado en este dispositivo.</p>` : "";
+    $("#checkoutForm").hidden = !!p;
+    const custom = $("#customBtn");
+    custom.textContent = p ? "Pedidos en pausa" : "Creá tu propio VAKU";
+    custom.classList.toggle("is-off", !!p);
+    custom.setAttribute("aria-disabled", String(!!p));
+  }
+  // Vuelve a mirar la planilla: alguien puede tener la página abierta desde antes de la pausa
+  let pauseCheck = 0;
+  async function refreshPause() {
+    if (!window.VAKU.ready || Date.now() - pauseCheck < 30000) return;
+    pauseCheck = Date.now();
+    const was = JSON.stringify(state.pause);
+    state.pause = await loadPause();
+    if (JSON.stringify(state.pause) === was) return;
+    applyPause();
+    renderGrid();
+    if (modal.open && current) paintAdd(current);
+    window.dispatchEvent(new CustomEvent("vaku:data"));
+  }
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) refreshPause(); });
+  setInterval(() => { if (!document.hidden) refreshPause(); }, 120000);
+  const pausedToast = () => toast(`Las compras están en pausa. ${pauseBack()}`);
+
   /* Precio final de un producto (oferta propia > elemento de la semana > precio) */
   function pricing(p) {
     if (p.price == null) return { final: null, original: null, pct: 0, reason: "" };
@@ -258,7 +316,7 @@
       if (!p.soldOut && p.stock != null) badges.push(`<span class="badge badge--stock">${esc(stockLabel(p))}</span>`);
       const img1 = p.images[0] || "img/piezas-crudas.webp";
       const img2 = p.images[1];
-      const action = p.soldOut ? "Ver detalle" : p.price == null ? "Consultar" : "Ver y agregar";
+      const action = p.soldOut || state.pause ? "Ver detalle" : p.price == null ? "Consultar" : "Ver y agregar";
       return `
         <article class="card${p.soldOut ? " is-soldout" : ""}" style="--d:${Math.min(i, 6) * 0.08}s" data-id="${esc(p.id)}">
           <div class="card__media" role="button" tabindex="0" aria-label="Ver ${esc(p.name)}">
@@ -351,12 +409,16 @@
     $("#modalThreads").innerHTML = swatchesHTML(threads, threadsOut);
     pick("#modalThreads", thread);
     $("#qtyVal").textContent = qty;
-    const add = $("#modalAdd");
-    add.disabled = p.soldOut;
-    add.textContent = p.soldOut ? "Agotado" : p.price == null ? "Consultar por WhatsApp" : "Agregar al carrito";
-    $(".modal__actions .qty").hidden = p.soldOut || p.price == null || p.stock === 1;
-    $("#modalStatus").textContent = norm(p.status) === "a pedido" ? "Se hace a pedido: lo modelamos para vos y coordinamos los tiempos por WhatsApp." : "";
+    paintAdd(p);
     if (typeof modal.showModal === "function") modal.showModal(); else modal.setAttribute("open", "");
+  }
+  function paintAdd(p) {
+    const add = $("#modalAdd");
+    add.disabled = p.soldOut || !!state.pause;
+    add.textContent = p.soldOut ? "Agotado" : state.pause ? "Compras en pausa" : p.price == null ? "Consultar por WhatsApp" : "Agregar al carrito";
+    $(".modal__actions .qty").hidden = p.soldOut || !!state.pause || p.price == null || p.stock === 1;
+    $("#modalStatus").textContent = state.pause ? pauseBack()
+      : norm(p.status) === "a pedido" ? "Se hace a pedido: lo modelamos para vos y coordinamos los tiempos por WhatsApp." : "";
   }
   function closeModal() { if (modal.open) modal.close(); }
 
@@ -403,6 +465,7 @@
   modal.addEventListener("click", (e) => { if (e.target === modal) closeModal(); });
   $("#modalAdd").addEventListener("click", (e) => {
     if (!current) return;
+    if (state.pause) return pausedToast();
     if (current.price == null) {
       window.open(waLink(`¡Hola VAKU! Quería consultar por el collar ${current.name}.`), "_blank", "noopener");
       return;
@@ -430,6 +493,7 @@
   }
 
   function addToCart(p, n, t, c, fromEl) {
+    if (state.pause) return pausedToast();
     const key = p.id + "|" + (c || "") + "|" + (t || "");
     const free = maxQty(p) - inCart(p.id);
     if (free <= 0) {
@@ -524,8 +588,8 @@
     renderPromoHint(subtotal);
   }
 
-  /* Aviso de promo (edición Navidad): "Sumá $X más y usá el código" */
-  const PROMO = document.documentElement.classList.contains("xmas") && CFG.navidad && String(CFG.navidad.codigo || "").trim().toUpperCase();
+  /* Aviso de promo (edición Año Nuevo): "Sumá $X más y usá el código" */
+  const PROMO = document.documentElement.classList.contains("ny") && CFG.anioNuevo && String(CFG.anioNuevo.codigo || "").trim().toUpperCase();
   function renderPromoHint(subtotal) {
     const el = $("#promoHint");
     const c = PROMO && state.codes.find((x) => x.code === PROMO);
@@ -533,9 +597,9 @@
     const off = c.type === "amount" ? money(c.value) : c.value + "%";
     const applied = state.code === c.code;
     if (c.min && subtotal < c.min) {
-      el.innerHTML = `🎁 Sumá <strong>${money(c.min - subtotal)}</strong> más y ${applied ? "se activa" : "usá"} el código <strong>${esc(c.code)}</strong>: ${off} OFF.`;
+      el.innerHTML = `✨ Sumá <strong>${money(c.min - subtotal)}</strong> más y ${applied ? "se activa" : "usá"} el código <strong>${esc(c.code)}</strong>: ${off} OFF.`;
     } else if (!applied) {
-      el.innerHTML = `🎁 Tu compra ya suma para <strong>${esc(c.code)}</strong> (${off} OFF). <button type="button" data-promo="${esc(c.code)}">Aplicar</button>`;
+      el.innerHTML = `✨ Tu compra ya suma para <strong>${esc(c.code)}</strong> (${off} OFF). <button type="button" data-promo="${esc(c.code)}">Aplicar</button>`;
     } else { el.hidden = true; return; }
     el.hidden = false;
   }
@@ -579,6 +643,7 @@
   });
 
   function openCart() {
+    refreshPause();
     $("#drawer").classList.add("is-open");
     $("#drawer").setAttribute("aria-hidden", "false");
     $("#overlay").classList.add("is-open");
@@ -604,6 +669,7 @@
   const checkout = $("#checkoutForm");
   checkout.addEventListener("submit", (e) => {
     e.preventDefault();
+    if (state.pause) return pausedToast();
     const lines = cartLines();
     if (!lines.length) return;
     const subtotal = lines.reduce((s, l) => s + l.total, 0);
@@ -638,6 +704,7 @@
     $("#igLink").textContent = `Seguinos en Instagram · @${ig}`;
     const custom = waLink("¡Hola VAKU! Quiero hacer un collar a pedido. Mi idea es: ");
     $("#customBtn").href = custom;
+    $("#customBtn").onclick = (e) => { if (state.pause) { e.preventDefault(); pausedToast(); } };
     $("#waFooter").href = waLink("¡Hola VAKU!");
     if (s.shipping) { $("#shippingInfo").textContent = s.shipping; $("#shippingCart").textContent = s.shipping; }
 
@@ -933,19 +1000,23 @@
     onFrame();
     renderCart();
 
-    const [prod, codes, settings, gallery] = await Promise.all([
+    const [prod, codes, settings, gallery, pause] = await Promise.all([
       fetchTab(TABS.productos, "data/productos.csv"),
       fetchTab(TABS.codigos, "data/codigos.csv").catch(() => ({ rows: [] })),
       fetchTab(TABS.ajustes, "data/ajustes.csv").catch(() => ({ rows: [] })),
       fetchTab(TABS.galeria, "data/galeria.csv").catch(() => ({ rows: [] })),
-    ]).catch((err) => { console.error(err); return [{ rows: [] }, { rows: [] }, { rows: [] }, { rows: [] }]; });
+      loadPause(),
+    ]).catch((err) => { console.error(err); return [{ rows: [] }, { rows: [] }, { rows: [] }, { rows: [] }, null]; });
 
     state.settings = buildSettings(settings.rows);
     state.products = buildProducts(prod.rows);
     state.codes = buildCodes(codes.rows);
     document.documentElement.dataset.source = prod.source || "none";
     state.gallery = buildGallery(gallery.rows);
+    state.pause = pause;
+    pauseCheck = Date.now();
     applySettings();
+    applyPause();
     renderGrid();
     renderLookbook();
     renderCart();
@@ -953,8 +1024,8 @@
     window.dispatchEvent(new CustomEvent("vaku:data"));
   }
 
-  // Para otros scripts de la página (por ej. la edición Navidad)
-  window.VAKU = { codes: () => state.codes, applyCode, money, toast, ready: false };
+  // Para otros scripts de la página (por ej. la edición Año Nuevo)
+  window.VAKU = { codes: () => state.codes, applyCode, money, toast, paused: () => !!state.pause, showElement: (el) => setFilter(el, true), ready: false };
 
   init();
 })();

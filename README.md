@@ -11,6 +11,7 @@ Todo se hace en la planilla **“VAKU – Catálogo de la tienda”** de Google 
 | Pestaña | Para qué sirve |
 |---|---|
 | **Instrucciones** | Guía paso a paso. |
+| **Pausar web** | Casilla para pausar las compras cuando Lorenzo no puede atender. La página se sigue viendo con un cartel. Opcional: fecha de vuelta (ese día reabre sola) y mensaje. |
 | **Productos** | Un collar por fila: nombre, descripción, precio, precio oferta, elemento, estado, unidades (pieza única o cuántas hay) y hasta 10 fotos. Cada pieza se vende tal cual se ve: el cliente solo elige el color de hilo. |
 | **Codigos** | Códigos de descuento: porcentaje o monto fijo, compra mínima y vencimiento. |
 | **Galeria** | Fotos de la sección "Mirá cómo queda VAKU": link de la foto (carpeta de Drive "VAKU – Galería"), descripción y orden. |
@@ -38,7 +39,8 @@ GitHub Pages es gratis para repositorios públicos.
 index.html          página
 assets/styles.css   estilos y animaciones
 assets/app.js       catálogo, carrito, códigos y pedido por WhatsApp
-config.js           ID de la planilla de Google
+assets/anio-nuevo.*  edición Año Nuevo (se prende y apaga en config.js)
+config.js           ID de la planilla de Google y edición especial activa
 data/*.csv          copia de respaldo del catálogo (se usa si la planilla no responde)
 img/                fotos y logo
 ```
